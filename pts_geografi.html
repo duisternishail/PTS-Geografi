@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTS Geografi Kelas 10 - Kurikulum Merdeka</title>
+    <style>
+        /* CSS untuk Styling Tampilan */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .question-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin: 10px 0;
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-item label:hover {
+            background-color: #eef;
+            border-color: #007bff;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+            accent-color: #007bff;
+        }
+
+        /* Styling feedback (Akan muncul setelah Submit) */
+        .correct-answer {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+
+        .wrong-answer {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+        }
+
+        .rationale {
+            margin-top: 5px;
+            padding: 8px 15px;
+            border-left: 4px solid;
+            font-size: 0.9em;
+            background-color: #fff3cd;
+            border-color: #ffc107;
+            color: #664d03;
+        }
+
+        .correct-rationale {
+            background-color: #e9f7ef;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        /* Tombol */
+        .submit-btn, .retry-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background-color 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .retry-btn {
+            background-color: #28a745;
+            display: none; /* Sembunyikan tombol Retry awalnya */
+        }
+        
+        .retry-btn:hover {
+            background-color: #1e7e34;
+        }
+
+        /* Hasil */
+        #results {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            background-color: #e6f2ff;
+            display: none;
+        }
+
+        #results.show {
+            display: block;
+        }
+
+        .score-info {
+            font-size: 2em;
+            color: #dc3545;
+        }
+
+        .score-info.pass {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Uji Coba PTS Geografi Kelas 10 🌍</h1>
+        <form id="quiz-form">
+            </form>
+        <button id="submit-btn" class="submit-btn">Koreksi Jawaban</button>
+        <button id="retry-btn" class="retry-btn">Ulangi Kuis</button>
+        
+        <div id="results">
+            </div>
+    </div>
+
+    <script>
+        // Data Soal dan Jawaban dalam format JSON
+        const quizData = [
+            {
+                questionNumber: 1,
+                question: "Istilah Geografi berasal dari bahasa Yunani, yaitu *geo* dan *graphein* yang berarti ....",
+                answerOptions: [
+                    { text: "Bumi dan Lukisan", isCorrect: true, rationale: "*Geo* berarti bumi dan *graphein* berarti lukisan/gambaran/uraian." },
+                    { text: "Bumi dan Kehidupan", isCorrect: false },
+                    { text: "Batuan dan Tulisan", isCorrect: false },
+                    { text: "Alam dan Manusia", isCorrect: false },
+                    { text: "Ruang dan Waktu", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 2,
+                question: "Objek material geografi yang berkaitan dengan lapisan udara yang menyelimuti bumi disebut",
+                answerOptions: [
+                    { text: "Litosfer", isCorrect: false },
+                    { text: "Hidrosfer", isCorrect: false },
+                    { text: "Atmosfer", isCorrect: true, rationale: "Atmosfer adalah lapisan udara." },
+                    { text: "Biosfer", isCorrect: false },
+                    { text: "Antroposfer", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 3,
+                question: "Pak Budi penglaju (komuter) yang tinggal di Bogor dan bekerja di Jakarta. Setiap pagi ia menempuh perjalanan menggunakan KRL selama kurang lebih 1,5 jam. Konsep geografi yang sesuai dengan fenomena tersebut adalah",
+                answerOptions: [
+                    { text: "Konsep Lokasi", isCorrect: false },
+                    { text: "Konsep Jarak Relatif", isCorrect: true, rationale: "Jarak Relatif diukur berdasarkan waktu tempuh (1,5 jam) atau biaya." },
+                    { text: "Konsep Jarak Mutlak", isCorrect: false },
+                    { text: "Konsep Pola", isCorrect: false },
+                    { text: "Konsep Morfologi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 4,
+                question: "Di daerah pegunungan, rumah-rumah penduduk umumnya mengelompok di area yang relatif datar agar mudah mendapatkan air. Konsep geografi yang berkaitan dengan fenomena ini adalah",
+                answerOptions: [
+                    { text: "Aglomerasi", isCorrect: true, rationale: "Aglomerasi adalah kecenderungan persebaran fenomena yang mengelompok di suatu wilayah karena pertimbangan fasilitas atau kemudahan tertentu." },
+                    { text: "Diferensiasi Area", isCorrect: false },
+                    { text: "Keterjangkauan", isCorrect: false },
+                    { text: "Nilai Kegunaan", isCorrect: false },
+                    { text: "Interaksi dan Interdependensi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 5,
+                question: "Perhatikan pernyataan berikut! 'Pulau Jawa memiliki tanah yang subur karena banyak gunung berapi, sedangkan Pulau Kalimantan tanahnya didominasi gambut sehingga jenis tanamannya berbeda.' Konsep geografi yang digunakan untuk menganalisis hal tersebut adalah",
+                answerOptions: [
+                    { text: "Konsep Pola", isCorrect: false },
+                    { text: "Konsep Morfologi", isCorrect: false },
+                    { text: "Konsep Diferensiasi Area", isCorrect: true, rationale: "Diferensiasi Area menunjukkan adanya perbedaan karakteristik antarwilayah yang menyebabkan perbedaan aktivitas/fenomena lain." },
+                    { text: "Konsep Keterkaitan Ruang", isCorrect: false },
+                    { text: "Konsep Jarak", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 6,
+                question: "Prinsip geografi yang menjelaskan persebaran fenomena geografi yang tidak merata di permukaan bumi (seperti persebaran flora, fauna, dan tambang) adalah prinsip",
+                answerOptions: [
+                    { text: "Interelasi", isCorrect: false },
+                    { text: "Deskripsi", isCorrect: false },
+                    { text: "Korologi", isCorrect: false },
+                    { text: "Distribusi", isCorrect: true, rationale: "Prinsip Distribusi (Penyebaran) menjelaskan fenomena yang tidak merata di permukaan bumi." },
+                    { text: "Ekologi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 7,
+                question: "Banjir yang terjadi di Jakarta seringkali disebabkan oleh alih fungsi lahan di daerah hulu (Puncak, Bogor) menjadi vila dan pemukiman. Pendekatan geografi yang tepat untuk mengkaji masalah tersebut adalah ....",
+                answerOptions: [
+                    { text: "Pendekatan Keruangan (Spasial)", isCorrect: false },
+                    { text: "Pendekatan Kelingkungan (Ekologis)", isCorrect: false },
+                    { text: "Pendekatan Kompleks Wilayah (Regional)", isCorrect: true, rationale: "Pendekatan ini mengkaji permasalahan dari aspek ruang dan aspek interaksi manusia-lingkungan antar wilayah (Jakarta-Bogor)." },
+                    { text: "Pendekatan Historis", isCorrect: false },
+                    { text: "Pendekatan Sistem", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 8,
+                question: "Seorang peneliti geografi menyajikan data curah hujan dalam bentuk peta, grafik, dan tabel untuk memperjelas analisisnya. Prinsip geografi yang diterapkan peneliti tersebut adalah ....",
+                answerOptions: [
+                    { text: "Prinsip Distribusi", isCorrect: false },
+                    { text: "Prinsip Interelasi", isCorrect: false },
+                    { text: "Prinsip Deskripsi", isCorrect: true, rationale: "Prinsip Deskripsi adalah penjelasan rinci mengenai fenomena, sering disajikan melalui peta, tabel, grafik, atau tulisan." },
+                    { text: "Prinsip Korologi", isCorrect: false },
+                    { text: "Prinsip Kronologi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 9,
+                question: "Pendekatan yang menekankan pada hubungan timbal balik antara aktivitas manusia dengan lingkungan fisiknya disebut pendekatan ....",
+                answerOptions: [
+                    { text: "Spasial", isCorrect: false },
+                    { text: "Kelingkungan", isCorrect: true, rationale: "Pendekatan Kelingkungan (Ekologis) fokus pada hubungan timbal balik antara organisme/manusia dan lingkungannya." },
+                    { text: "Regional", isCorrect: false },
+                    { text: "Kewilayahan", isCorrect: false },
+                    { text: "Keruangan", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 10,
+                question: "Fenomena geosfer yang termasuk dalam aspek sosial geografi adalah ....",
+                answerOptions: [
+                    { text: "Letusan gunung berapi", isCorrect: false },
+                    { text: "Pola aliran sungai", isCorrect: false },
+                    { text: "Persebaran jenis tanah", isCorrect: false },
+                    { text: "Tingkat urbanisasi penduduk", isCorrect: true, rationale: "Urbanisasi berkaitan dengan aktivitas dan perilaku manusia (Antroposfer/aspek sosial)." },
+                    { text: "Siklus hidrologi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 11,
+                question: "Gambaran konvensional permukaan bumi pada bidang datar yang diperkecil dengan skala tertentu disebut ....",
+                answerOptions: [
+                    { text: "Globe", isCorrect: false },
+                    { text: "Peta", isCorrect: true, rationale: "Peta adalah gambaran konvensional permukaan bumi pada bidang datar yang diperkecil dengan skala tertentu." },
+                    { text: "Atlas", isCorrect: false },
+                    { text: "Denah", isCorrect: false },
+                    { text: "Sketsa", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 12,
+                question: "Komponen peta yang berfungsi untuk menunjukkan perbandingan jarak di peta dengan jarak sebenarnya di lapangan adalah",
+                answerOptions: [
+                    { text: "Judul Peta", isCorrect: false },
+                    { text: "Orientasi", isCorrect: false },
+                    { text: "Legenda", isCorrect: false },
+                    { text: "Skala", isCorrect: true, rationale: "Skala menunjukkan perbandingan jarak di peta dengan jarak sebenarnya." },
+                    { text: "Inset", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 13,
+                question: "Jika jarak antara Kota A dan Kota B di peta adalah 5 cm, sedangkan jarak sebenarnya adalah 100 km, maka skala peta tersebut adalah",
+                answerOptions: [
+                    { text: "1: 200.000", isCorrect: false },
+                    { text: "1: 500.000", isCorrect: false },
+                    { text: "1: 1.000.000", isCorrect: false },
+                    { text: "1: 2.000.000", isCorrect: true, rationale: "Perhitungan: 100 km = 10.000.000 cm. Skala = 5 cm / 10.000.000 cm = 1: 2.000.000." },
+                    { text: "1: 5.000.000", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 14,
+                question: "Peta yang menggambarkan informasi khusus atau tema tertentu, seperti Peta Kepadatan Penduduk atau Peta Persebaran Tambang, disebut ....",
+                answerOptions: [
+                    { text: "Peta Umum", isCorrect: false },
+                    { text: "Peta Tematik", isCorrect: true, rationale: "Peta Tematik (Peta Khusus) menggambarkan tema atau informasi tertentu saja." },
+                    { text: "Peta Topografi", isCorrect: false },
+                    { text: "Peta Korografi", isCorrect: false },
+                    { text: "Peta Dunia", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 15,
+                question: "Proyeksi peta yang paling tepat digunakan untuk memetakan daerah di sekitar **khatulistiwa** (seperti Indonesia) agar distorsinya minimal adalah proyeksi ....",
+                answerOptions: [
+                    { text: "Kerucut (Conical)", isCorrect: false },
+                    { text: "Silinder (Cylindrical)", isCorrect: true, rationale: "Proyeksi Silinder tepat untuk daerah sekitar khatulistiwa (ekuator), karena bidang proyeksinya menyinggung ekuator." },
+                    { text: "Azimuthal", isCorrect: false },
+                    { text: "Gubahan", isCorrect: false },
+                    { text: "Bonne", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 16,
+                question: "Simbol warna biru pada peta umum biasanya digunakan untuk menggambarkan bentang alam berupa",
+                answerOptions: [
+                    { text: "Pegunungan", isCorrect: false },
+                    { text: "Dataran rendah", isCorrect: false },
+                    { text: "Perairan", isCorrect: true, rationale: "Warna biru merupakan konvensi kartografi untuk perairan (sungai, danau, laut)." },
+                    { text: "Pemukiman", isCorrect: false },
+                    { text: "Jalan raya", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 17,
+                question: "Garis pada peta yang menghubungkan tempat-tempat yang memiliki ketinggian sama disebut garis",
+                answerOptions: [
+                    { text: "Isobar", isCorrect: false },
+                    { text: "Isohiet", isCorrect: false },
+                    { text: "Isotherm", isCorrect: false },
+                    { text: "Kontur", isCorrect: true, rationale: "Garis Kontur (Isolin) menghubungkan titik-titik dengan ketinggian (elevasi) yang sama." },
+                    { text: "Meridian", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 18,
+                question: "Sebuah peta kecil yang disisipkan di dalam peta utama untuk menunjukkan lokasi daerah yang dipetakan terhadap wilayah yang lebih luas disebut ....",
+                answerOptions: [
+                    { text: "Legenda", isCorrect: false },
+                    { text: "Orientasi", isCorrect: false },
+                    { text: "Inset", isCorrect: true, rationale: "Inset adalah peta kecil yang berfungsi untuk memperjelas atau menunjukkan lokasi relatif peta utama terhadap area yang lebih besar." },
+                    { text: "Lettering", isCorrect: false },
+                    { text: "Simbol", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 19,
+                question: "Syarat peta yang baik di mana luas daerah pada peta harus sebanding dengan luas sebenarnya di lapangan disebut ....",
+                answerOptions: [
+                    { text: "Ekuidistan", isCorrect: false },
+                    { text: "Ekuivalen", isCorrect: true, rationale: "Ekuivalen berarti luas daerah pada peta harus sebanding dengan luas sebenarnya di lapangan." },
+                    { text: "Konform", isCorrect: false },
+                    { text: "Simetris", isCorrect: false },
+                    { text: "Proposional", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 20,
+                question: "Peta Sertifikat Tanah termasuk jenis peta dengan skala ....",
+                answerOptions: [
+                    { text: "Kadaster (Sangat Besar)", isCorrect: true, rationale: "Peta Kadaster adalah peta berskala sangat besar (skala lebih besar dari 1:5.000) yang digunakan untuk keperluan teknis detail seperti pertanahan." },
+                    { text: "Besar", isCorrect: false },
+                    { text: "Sedang", isCorrect: false },
+                    { text: "Kecil", isCorrect: false },
+                    { text: "Geografis", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 21,
+                question: "Ilmu dan seni untuk memperoleh informasi tentang suatu objek, daerah, atau fenomena melalui analisis data yang diperoleh dengan alat **tanpa kontak langsung** disebut ....",
+                answerOptions: [
+                    { text: "Sistem Informasi Geografis", isCorrect: false },
+                    { text: "Penginderaan Jauh", isCorrect: true, rationale: "Penginderaan Jauh (Inderaja) adalah proses memperoleh informasi tanpa kontak fisik langsung dengan objek." },
+                    { text: "Kartografi", isCorrect: false },
+                    { text: "Geologi", isCorrect: false },
+                    { text: "Astronomi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 22,
+                question: "Alat yang digunakan untuk merekam objek di permukaan bumi dalam penginderaan jauh disebut",
+                answerOptions: [
+                    { text: "Wahana", isCorrect: false },
+                    { text: "Sensor", isCorrect: true, rationale: "Sensor adalah alat yang merekam atau mendeteksi energi dari objek." },
+                    { text: "Citra", isCorrect: false },
+                    { text: "Lensa", isCorrect: false },
+                    { text: "Satelit", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 23,
+                question: "Kendaraan atau media yang digunakan untuk membawa sensor (seperti pesawat terbang, drone, atau satelit) disebut",
+                answerOptions: [
+                    { text: "Wahana", isCorrect: true, rationale: "Wahana (platform) adalah media yang membawa sensor untuk merekam data." },
+                    { text: "Sensor", isCorrect: false },
+                    { text: "User", isCorrect: false },
+                    { text: "Atmosfer", isCorrect: false },
+                    { text: "Sumber tenaga", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 24,
+                question: "Dalam interpretasi citra, tingkat kecerahan atau kegelapan suatu objek pada citra hitam putih disebut",
+                answerOptions: [
+                    { text: "Warna", isCorrect: false },
+                    { text: "Rona", isCorrect: true, rationale: "Rona (tone) adalah tingkat kecerahan atau kegelapan pada citra pankromatik (hitam putih)." },
+                    { text: "Tekstur", isCorrect: false },
+                    { text: "Bayangan", isCorrect: false },
+                    { text: "Pola", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 25,
+                question: "Objek lapangan sepak bola pada citra foto udara dapat dikenali melalui ciri .....",
+                answerOptions: [
+                    { text: "Bentuk persegi panjang dan tekstur halus", isCorrect: true, rationale: "Lapangan sepak bola memiliki bentuk yang teratur (persegi panjang) dan permukaan rumput (tekstur halus)." },
+                    { text: "Bentuk lingkaran dan rona gelap", isCorrect: false },
+                    { text: "Pola tidak teratur dan ukuran kecil", isCorrect: false },
+                    { text: "Situs dekat sungai dan asosiasi perahu", isCorrect: false },
+                    { text: "Bayangan tinggi dan tekstur kasar", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 26,
+                question: "Hutan hujan tropis pada citra penginderaan jauh biasanya memiliki tekstur yang ....",
+                answerOptions: [
+                    { text: "Halus", isCorrect: false },
+                    { text: "Kasar", isCorrect: true, rationale: "Hutan hujan tropis memiliki permukaan yang tidak rata (kanopi pohon dengan ketinggian beragam) sehingga memiliki tekstur kasar pada citra." },
+                    { text: "Sedang", isCorrect: false },
+                    { text: "Licin", isCorrect: false },
+                    { text: "Terputus-putus", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 27,
+                question: "Sumber tenaga dalam penginderaan jauh sistem **pasif** adalah",
+                answerOptions: [
+                    { text: "Gelombang mikro", isCorrect: false },
+                    { text: "Cahaya matahari", isCorrect: true, rationale: "Sistem pasif memanfaatkan energi alamiah dari Matahari sebagai sumber tenaga yang dipantulkan objek." },
+                    { text: "Lampu kilat", isCorrect: false },
+                    { text: "Radar", isCorrect: false },
+                    { text: "Sinar X", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 28,
+                question: "Citra yang dihasilkan menggunakan sensor elektronik (bukan kamera) dan datanya berupa angka/digital disebut",
+                answerOptions: [
+                    { text: "Citra Foto", isCorrect: false },
+                    { text: "Citra Non-foto", isCorrect: true, rationale: "Citra Non-foto dihasilkan menggunakan sensor elektronik (seperti scanner atau multispektral) yang menghasilkan data digital." },
+                    { text: "Foto Udara", isCorrect: false },
+                    { text: "Foto Pankromatik", isCorrect: false },
+                    { text: "Foto Inframerah", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 29,
+                question: "Keterkaitan antara satu objek dengan objek lainnya dalam interpretasi citra disebut ....",
+                answerOptions: [
+                    { text: "Situs", isCorrect: false },
+                    { text: "Asosiasi", isCorrect: true, rationale: "Asosiasi adalah keterkaitan suatu objek dengan objek lain, misalnya sekolah berasosiasi dengan lapangan olahraga." },
+                    { text: "Ukuran", isCorrect: false },
+                    { text: "Bayangan", isCorrect: false },
+                    { text: "Bentuk", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 30,
+                question: "Manfaat penginderaan jauh di bidang kelautan adalah",
+                answerOptions: [
+                    { text: "Memetakan penggunaan lahan", isCorrect: false },
+                    { text: "Mengamati pola awan", isCorrect: false },
+                    { text: "Mengamati pasang surut dan abrasi pantai", isCorrect: true, rationale: "Penginderaan Jauh sangat berguna untuk memantau perubahan garis pantai, abrasi, dan pasang surut." },
+                    { text: "Menentukan lokasi pembangunan jalan tol", isCorrect: false },
+                    { text: "Mendeteksi persebaran gunung api", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 31,
+                question: "Sistem komputer yang digunakan untuk memasukkan, menyimpan, memeriksa, mengintegrasikan, memanipulasi, menganalisis, dan menampilkan data yang berhubungan dengan posisi-posisi di permukaan bumi disebut...",
+                answerOptions: [
+                    { text: "Penginderaan Jauh", isCorrect: false },
+                    { text: "Sistem Informasi Geografis (SIG)", isCorrect: true, rationale: "Definisi ini merujuk pada fungsi utama dari SIG sebagai sistem manajemen dan analisis data spasial." },
+                    { text: "Global Positioning System (GPS)", isCorrect: false },
+                    { text: "Kartografi Digital", isCorrect: false },
+                    { text: "Geodesi", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 32,
+                question: "Data dalam SIG yang merepresentasikan objek bumi dalam bentuk titik, garis, dan poligon (area) disebut data",
+                answerOptions: [
+                    { text: "Raster", isCorrect: false },
+                    { text: "Vektor", isCorrect: true, rationale: "Data Vektor merepresentasikan objek dengan koordinat geometri (titik, garis, poligon)." },
+                    { text: "Atribut", isCorrect: false },
+                    { text: "Deskriptif", isCorrect: false },
+                    { text: "Tabular", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 33,
+                question: "Data SIG yang berupa keterangan atau deskripsi dari suatu objek (misalnya: nama jalan, jumlah penduduk, jenis tanah) disebut data ....",
+                answerOptions: [
+                    { text: "Spasial", isCorrect: false },
+                    { text: "Atribut", isCorrect: true, rationale: "Data Atribut (Non-spasial) adalah data yang menjelaskan karakteristik deskriptif dari objek spasial." },
+                    { text: "Vektor", isCorrect: false },
+                    { text: "Raster", isCorrect: false },
+                    { text: "Pixel", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 34,
+                question: "Komponen SIG yang berupa perangkat keras seperti komputer, scanner, dan printer disebut",
+                answerOptions: [
+                    { text: "Software", isCorrect: false },
+                    { text: "Hardware", isCorrect: true, rationale: "Hardware adalah perangkat keras fisik (komputer, scanner, printer, dll.)." },
+                    { text: "Brainware", isCorrect: false },
+                    { text: "Data", isCorrect: false },
+                    { text: "Manajemen", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 35,
+                question: "Proses penumpangsusunan (tumpang tindih) beberapa peta tematik untuk menghasilkan peta baru dalam analisis SIG disebut",
+                answerOptions: [
+                    { text: "Buffering", isCorrect: false },
+                    { text: "Overlay", isCorrect: true, rationale: "Overlay (Tumpang Susun) adalah analisis yang menggabungkan informasi dari dua atau lebih layer data secara spasial." },
+                    { text: "Scoring", isCorrect: false },
+                    { text: "Digitizing", isCorrect: false },
+                    { text: "Scanning", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 36,
+                question: "Manfaat SIG dalam bidang perencanaan wilayah dan kota adalah",
+                answerOptions: [
+                    { text: "Memprediksi cuaca harian", isCorrect: false },
+                    { text: "Menentukan kesesuaian lahan untuk pemukiman", isCorrect: true, rationale: "Analisis kesesuaian lahan adalah fungsi vital SIG dalam perencanaan tata ruang dan kota." },
+                    { text: "Mengukur kedalaman laut", isCorrect: false },
+                    { text: "Menghitung jumlah ikan di laut", isCorrect: false },
+                    { text: "Menganalisis pergerakan planet", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 37,
+                question: "Langkah pertama dalam melakukan penelitian geografi adalah",
+                answerOptions: [
+                    { text: "Mengumpulkan data", isCorrect: false },
+                    { text: "Merumuskan masalah", isCorrect: true, rationale: "Perumusan masalah (apa yang akan diteliti) adalah langkah awal setelah pemilihan topik/judul." },
+                    { text: "Menentukan judul", isCorrect: false },
+                    { text: "Menganalisis data", isCorrect: false },
+                    { text: "Membuat kesimpulan", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 38,
+                question: "Jawaban sementara terhadap masalah penelitian yang kebenarannya masih harus diuji disebut",
+                answerOptions: [
+                    { text: "Teori", isCorrect: false },
+                    { text: "Hukum", isCorrect: false },
+                    { text: "Hipotesis", isCorrect: true, rationale: "Hipotesis adalah jawaban sementara yang perlu diuji kebenarannya melalui pengumpulan dan analisis data." },
+                    { text: "Aksioma", isCorrect: false },
+                    { text: "Variabel", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 39,
+                question: "Metode penelitian geografi yang dilakukan dengan terjun langsung ke lapangan untuk mengamati fenomena disebut metode",
+                answerOptions: [
+                    { text: "Studi Pustaka", isCorrect: false },
+                    { text: "Pemetaan", isCorrect: false },
+                    { text: "Observasi Lapangan", isCorrect: true, rationale: "Observasi Lapangan adalah pengamatan langsung terhadap fenomena di lapangan." },
+                    { text: "Wawancara", isCorrect: false },
+                    { text: "Laboratorium", isCorrect: false }
+                ]
+            },
+            {
+                questionNumber: 40,
+                question: "Teknik pengumpulan data dengan cara memberikan seperangkat pertanyaan tertulis kepada responden disebut ....",
+                answerOptions: [
+                    { text: "Observasi", isCorrect: false },
+                    { text: "Wawancara", isCorrect: false },
+                    { text: "Angket (Kuesioner)", isCorrect: true, rationale: "Angket atau Kuesioner adalah daftar pertanyaan tertulis yang diisi oleh responden." },
+                    { text: "Studi Dokumentasi", isCorrect: false },
+                    { text: "Interpretasi Citra", isCorrect: false }
+                ]
+            }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resultsDiv = document.getElementById('results');
+
+        // Fungsi untuk me-render soal
+        function renderQuiz() {
+            quizForm.innerHTML = '';
+            quizData.forEach((q, index) => {
+                const questionHtml = `
+                    <div class="question-card" data-index="${index}">
+                        <p class="question-text"><strong>${q.questionNumber}.</strong> ${q.question}</p>
+                        <ul class="options-list">
+                            ${q.answerOptions.map((option, i) => `
+                                <li class="option-item">
+                                    <label>
+                                        <input type="radio" name="question-${index}" value="${i}">
+                                        ${option.text}
+                                    </label>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+                quizForm.innerHTML += questionHtml;
+            });
+            resultsDiv.classList.remove('show');
+            submitBtn.style.display = 'block';
+            retryBtn.style.display = 'none';
+        }
+
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswers(event) {
+            event.preventDefault();
+            let score = 0;
+            let totalQuestions = quizData.length;
+            const questionCards = document.querySelectorAll('.question-card');
+
+            questionCards.forEach((card, index) => {
+                const questionData = quizData[index];
+                const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+                const optionsList = card.querySelector('.options-list');
+                const optionLabels = optionsList.querySelectorAll('label');
+
+                // Hilangkan semua kelas feedback sebelumnya
+                optionLabels.forEach(label => {
+                    label.classList.remove('correct-answer', 'wrong-answer');
+                    const rationaleElement = label.parentNode.querySelector('.rationale');
+                    if (rationaleElement) rationaleElement.remove();
+                });
+
+                let isAnsweredCorrectly = false;
+
+                questionData.answerOptions.forEach((option, i) => {
+                    const label = optionLabels[i];
+                    
+                    if (option.isCorrect) {
+                        label.classList.add('correct-answer');
+                        
+                        // Tampilkan rationale untuk jawaban yang benar
+                        const rationaleElement = document.createElement('div');
+                        rationaleElement.classList.add('rationale', 'correct-rationale');
+                        rationaleElement.innerHTML = `**Penjelasan:** ${option.rationale}`;
+                        label.parentNode.appendChild(rationaleElement);
+                    }
+
+                    if (selectedOption && parseInt(selectedOption.value) === i) {
+                        if (option.isCorrect) {
+                            score++;
+                            isAnsweredCorrectly = true;
+                        } else {
+                            label.classList.add('wrong-answer');
+                        }
+                    } else if (selectedOption && !isAnsweredCorrectly && !option.isCorrect) {
+                        // Jika ada jawaban salah yang dipilih, tambahkan penjelasan ke jawaban yang benar
+                    }
+                });
+                
+                // Tambahkan kelas untuk jawaban yang salah jika dipilih
+                if (selectedOption && !isAnsweredCorrectly) {
+                    const selectedLabel = selectedOption.closest('label');
+                    selectedLabel.classList.add('wrong-answer');
+                    // Tampilkan penjelasan di jawaban yang salah, merujuk ke jawaban yang benar
+                    const correctOption = questionData.answerOptions.find(opt => opt.isCorrect);
+                    const rationaleElement = document.createElement('div');
+                    rationaleElement.classList.add('rationale');
+                    rationaleElement.innerHTML = `Jawaban Anda salah. Jawaban yang benar adalah **${correctOption.text}**. ${correctOption.rationale ? 'Penjelasan: ' + correctOption.rationale : ''}`;
+                    selectedLabel.parentNode.appendChild(rationaleElement);
+                }
+
+                // Nonaktifkan semua input setelah submit
+                const inputs = card.querySelectorAll('input[type="radio"]');
+                inputs.forEach(input => input.disabled = true);
+            });
+
+            // Tampilkan hasil
+            displayResults(score, totalQuestions);
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function displayResults(score, totalQuestions) {
+            const percentage = (score / totalQuestions) * 100;
+            const passingScore = 70; // Contoh KKM/Batas Lulus
+            
+            let message = '';
+            let scoreClass = 'score-info';
+
+            if (percentage >= passingScore) {
+                message = `🎉 SELAMAT! Anda LULUS dengan nilai:`;
+                scoreClass += ' pass';
+            } else {
+                message = `😔 Maaf, Anda BELUM LULUS. Nilai Anda:`;
+            }
+
+            resultsDiv.innerHTML = `
+                <p>${message}</p>
+                <p class="${scoreClass}">${score} / ${totalQuestions} (${percentage.toFixed(2)}%)</p>
+                <p>Kriteria Ketuntasan Minimal (KKM) adalah ${passingScore}%.</p>
+            `;
+            
+            resultsDiv.classList.add('show');
+            submitBtn.style.display = 'none';
+            retryBtn.style.display = 'block';
+        }
+
+        // Event Listeners
+        submitBtn.addEventListener('click', checkAnswers);
+        retryBtn.addEventListener('click', () => {
+            renderQuiz();
+            // Scroll ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Inisialisasi Kuis saat halaman dimuat
+        renderQuiz();
+    </script>
+</body>
+</html>
